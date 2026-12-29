@@ -13,7 +13,8 @@ An SO-101 robot arm that draws pictures on paper with a pen.
 
 | Photo | What happened |
 |---|---|
-| <img src="docs/photos/01-broken-letters.jpg" width="320" alt="First words, broken into dots"> | **First try.** The arm moved too fast and barely touched the paper, so letters came out as dots. |
+| <img src="docs/photos/00-dots.jpg" width="240" alt="First try: words as two rows of dots, marker taped in the gripper"> | **First try.** The arm moved too fast and barely touched the paper, so the words came out as dots. |
+| <img src="docs/photos/01-broken-letters.jpg" width="320" alt="Broken letters, still hard to read"> | **Broken letters.** Slowing the arm helped, but the strokes were still uneven. |
 | <img src="docs/photos/02-single-line-letters.jpg" width="240" alt="The word made, readable"> | **Slower, with letters made of single lines.** Readable. |
 | <img src="docs/photos/03-practice-sheet.jpg" width="320" alt="Practice sheet full of letters"> | **A lot of practice**, first with a marker, then a thin pen. |
 | <img src="docs/photos/04-first-tower.jpg" width="240" alt="First tower drawn by the arm"> | **First tower**, after finding the real pen position and the right pressure. |

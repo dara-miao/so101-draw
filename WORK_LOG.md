@@ -28,7 +28,7 @@ Files under `out/` are run logs and photos kept on the original machine; they ar
 4. `tools/raise_arm.py` lifts the arm clear for changing paper; `--aside` also swings it right, off the page, for a photo.
 
 ### Progress photos
-A selection is in `docs/photos/`, in order.
+A selection is in `docs/photos/`, in order. The first dotted attempt is `00-dots.jpg`.
 
 ### Colour plan given to Dara
 - Sun yellow to orange, about 7 cm across, just right of the tower, bottom edge behind the hills. Sky yellow-orange, pink,
@@ -148,7 +148,7 @@ A selection is in `docs/photos/`, in order.
 
 ### What went wrong, and how sure we are
 1. Confirmed: the first replay program streamed at about 50 mm/s and never waited. The pen moved 16 to 23 mm of each 50 mm
-   stroke, so letters became dots.
+   stroke, so letters became dots. Photo: `docs/photos/00-dots.jpg` (marker taped in the gripper; two rows of dots).
 2. Confirmed: the paper was met 9 to 25 mm above the taught height, varying over the page. Heights must be measured by touch.
 3. Confirmed: outline letters with lines 3 mm apart merge with a 2 mm marker. Single-line letters fixed that.
 4. Confirmed: the joints stick, then jump, by up to 2 mm at the pen.
