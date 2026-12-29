@@ -13,24 +13,22 @@ An SO-101 robot arm that draws pictures on paper with a pen.
 
 | Photo | What happened |
 |---|---|
-| ![](docs/photos/01-broken-letters.jpg) | **First try.** The arm moved too fast and barely touched the paper, so letters came out as dots. |
-| ![](docs/photos/02-single-line-letters.jpg) | **Slower, with letters made of single lines.** Readable. |
-| ![](docs/photos/03-practice-sheet.jpg) | **A lot of practice**, first with a marker, then a thin pen. |
-| ![](docs/photos/04-first-tower.jpg) | **First tower**, after finding the real pen position and the right pressure. |
-| ![](docs/photos/05-robot-ink.jpg) | **The finished ink**, straight from the arm. |
-| ![](docs/photos/06-final-with-arm.jpg) | **Signed**, with the arm that drew it. |
+| <img src="docs/photos/01-broken-letters.jpg" width="320" alt="First words, broken into dots"> | **First try.** The arm moved too fast and barely touched the paper, so letters came out as dots. |
+| <img src="docs/photos/02-single-line-letters.jpg" width="240" alt="The word made, readable"> | **Slower, with letters made of single lines.** Readable. |
+| <img src="docs/photos/03-practice-sheet.jpg" width="320" alt="Practice sheet full of letters"> | **A lot of practice**, first with a marker, then a thin pen. |
+| <img src="docs/photos/04-first-tower.jpg" width="240" alt="First tower drawn by the arm"> | **First tower**, after finding the real pen position and the right pressure. |
+| <img src="docs/photos/05-robot-ink.jpg" width="320" alt="The finished black ink drawing"> | **The finished ink**, straight from the arm. |
+| <img src="docs/photos/06-final-with-arm.jpg" width="240" alt="The coloured, signed picture with the arm"> | **Coloured and signed**, with the arm that drew it. |
 
 ## What made it work
 
 The motor readings said the arm was within 0.4 mm of the plan. Photos of the paper showed ink 2 to 4 mm away.
 
-1. **The pen tip was in the wrong place in the code.** Touching the paper at nine spots and photographing the marks showed
-   they were 8 to 38 mm off. Working out the real tip position, plus a small stretch correction, brought that to about 1 mm.
-2. **The pen was pressed too hard.** It bent and dragged. Now the arm finds where the pen first touches and presses 3 mm
-   past that, following a smooth map of the paper height.
-3. **Line ends had small ticks.** Pressing slides the tip about 1.8 mm, so the arm now lands and lifts with that offset.
+1. **The pen tip was in the wrong place in the code.** Marks landed 8 to 38 mm off. Photographing nine touch marks gave the
+   real position, and brought that to about 1 mm.
+2. **The pen was pressed too hard**, so it bent and dragged. Now the arm feels for the paper and presses 3 mm past first touch.
+3. **Line ends had small ticks.** Pressing slides the tip about 1.8 mm, so the arm now lands and lifts to cancel that.
 
-Small waves remain in the lines. They are about the size of one motor step, so more tuning is unlikely to remove them.
 The [work log](WORK_LOG.md) has every measurement, including what did not work.
 
 ## Try it without an arm
@@ -40,53 +38,27 @@ git clone https://github.com/dara-miao/so101-draw
 cd so101-draw
 python3 -m venv .venv && source .venv/bin/activate
 pip install -e .
-python draw.py list
 python draw.py simulate pearl-river-color --steady
 ```
 
-`simulate` saves a picture of the plan and of the expected ink. It never touches the arm.
+This saves a picture of the expected ink and never touches the arm. `python draw.py list` shows the other drawings.
 
-## Draw on paper
+## Draw with a real arm
 
-You need an SO-101 follower calibrated with LeRobot, a pen taped to the gripper, and paper taped down on all four sides.
-
-```sh
-pip install -e '.[arm]'
-export SO101_PORT=/dev/cu.usbmodemXXXX     # your arm's port
-```
-
-**The saved settings only fit the original desk, arm and pen.** For your own setup, change `ARM_ID` in `draw.py` and
-`"dara_follower"` in the other scripts, teach the page ([docs/cli.md](docs/cli.md)), and fit the pen tip with
-`tools/fit_paper.py`. That fit is still manual: you type in where the marks are in your photo.
-
-```sh
-python draw.py hold                                         # hold the arm; motors turn on
-python draw.py measure pearl-river-color --paper --steady   # on a scrap sheet: touches it to find its height
-python draw.py draw pearl-river-color --paper --steady      # on the clean sheet
-python draw.py rest                                         # hold the arm; motors turn off
-```
-
-- `--only 3,7` redraws lines 3 and 7. `--count 8` stops after 8 lines. `--start 8` carries on.
-- Measure again whenever the paper, pen or arm base moves.
-- The page fit and paper heights from the finished picture are in [calibration/2026-12-28](calibration/2026-12-28).
-  `--paper` reads them from `out/paper_fit.json` and `out/draw/pearl-river-color/heights.json`.
-
-### Safety
-
-- Keep clear while it moves. Ctrl-C stops it and lifts the pen.
-- Hold the arm before turning the motors off or unplugging it, or it will drop.
-- It will not start with a motor at 48 C or hotter, and pauses at 55 C.
+See the [setup guide](docs/setup.md). **Read its safety notes first:** the arm drops if the motors turn off while nobody is
+holding it. The saved settings only fit the original desk, arm and pen.
 
 ## What's inside
 
-| File | What it does |
+| Folder or file | What it does |
 |---|---|
 | `draw.py` | The main program: list, simulate, measure, draw |
-| `pearl_river.py`, `tower_and_text.py`, `block_text.py` | The drawings and letters |
-| `write_page_steady.py`, `write_page_v1.py` | Move the pen along each line |
-| `probe_page.py` | Finds the paper by touch, with safety limits |
+| `drawings/` | Canton Tower, the Pearl River and the letters |
+| `control/` | Moves the pen and finds the paper by touch |
 | `so101_draw/` | Arm model, planning, previews |
-| `tools/` | Calibration and test scripts, many tied to one photo or test |
-| `tests/` | `PYTHONPATH=.:tests python -m unittest discover -s tests` |
+| `tools/` | Calibration and checks |
+| `experiments/` | Older scripts the final drawing does not use |
+| `strokes/`, `profiles/`, `calibration/` | Saved drawings and settings |
+| `tests/` | Run with `PYTHONPATH=.:tests python -m unittest discover -s tests` |
 
 Built by Dara Miao. Credits are in [CREDITS.md](CREDITS.md).
