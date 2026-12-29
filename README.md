@@ -2,10 +2,10 @@
 
 An SO-101 robot arm that draws pictures on paper with a pen.
 
-![The finished picture: Canton Tower over the Pearl River, inked by the arm and coloured by hand](docs/photos/06-coloured.jpg)
+![The finished picture: Canton Tower over the Pearl River, inked by the arm and coloured by hand](docs/photos/cover.jpg)
 
-**Canton Tower over the Pearl River.** The arm drew all 68 black lines on A4 in one 19-minute run. The colour, and the
-`DARA x GROK` signature added later, are by hand.
+**Canton Tower over the Pearl River.** The arm drew all 68 black lines on A4 in one 19-minute run. The colour and the
+`DARA x GROK` signature are by hand.
 
 ## How it got there
 
@@ -16,7 +16,7 @@ An SO-101 robot arm that draws pictures on paper with a pen.
 | ![](docs/photos/03-practice-sheet.jpg) | **A lot of practice**, first with a marker, then a thin pen. |
 | ![](docs/photos/04-first-tower.jpg) | **First tower**, after finding the real pen position and the right pressure. |
 | ![](docs/photos/05-robot-ink.jpg) | **The finished ink**, straight from the arm. |
-| ![](docs/photos/07-final-with-arm.jpg) | **Signed**, with the arm that drew it. |
+| ![](docs/photos/06-final-with-arm.jpg) | **Signed**, with the arm that drew it. |
 
 ## What made it work
 
