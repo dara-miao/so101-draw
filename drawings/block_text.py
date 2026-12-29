@@ -1,6 +1,6 @@
 """Block capitals made only of straight lines, fitted to the page.
 
-  python block_text.py "DRAWN BY/GROK BUILD" -o strokes/phrase.json     ("/" starts a new line)
+  python -m drawings.block_text "DRAWN BY/GROK BUILD" -o strokes/phrase.json     ("/" starts a new line)
 """
 
 import argparse

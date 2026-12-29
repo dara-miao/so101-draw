@@ -1,8 +1,8 @@
 """Draw a stroke file with measured paper height and position feedback.
 
-  python write_page.py --strokes FILE                      dry run
-  python write_page.py --strokes FILE --probe --execute    touch the paper, save heights
-  python write_page.py --strokes FILE --draw --execute     draw (--start / --count for part)
+  python -m experiments.write_page_v2_light --strokes FILE                      dry run
+  python -m experiments.write_page_v2_light --strokes FILE --probe --execute    touch the paper, save heights
+  python -m experiments.write_page_v2_light --strokes FILE --draw --execute     draw (--start / --count for part)
 
 Probe touches land on the strokes themselves so the ink hides them. Re-probe whenever
 the paper or marker moves. Never changes torque or gains. Lifts the pen on any stop.
@@ -17,8 +17,8 @@ from pathlib import Path
 
 import numpy as np
 
-from probe_page import DEEPEST_MM, HIGH_MM, MAX_TEMP, PROFILE, guard, move, probe, send
-from replay_high import PORT
+from control.probe_page import DEEPEST_MM, HIGH_MM, MAX_TEMP, PROFILE, guard, move, probe, send
+from control.port import PORT
 from so101_draw.arm import _open_follower
 from so101_draw.controller import read_joints
 from so101_draw.kinematics import solve_tip, tip_positions

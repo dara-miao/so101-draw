@@ -7,7 +7,7 @@ Things in front hide things behind: add() clips each line against everything add
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
-from tower_and_text import twisted_tower
+from drawings.tower_and_text import twisted_tower
 
 CX, HORIZON = 69.4, 80.0
 PX = 10  # mask pixels per mm

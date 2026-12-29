@@ -22,11 +22,11 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 PAPER = HERE / "out" / "paper_fit.json"   # where the sheet and the real pen tip are, from a photo of touch marks
 sys.path[:0] = [str(HERE), str(HERE / "tools")]
-import pearl_river
-import tower_and_text as art
-import write_page as probing          # chooses the touch points
-import write_page_v1 as pen           # the drawing controller that worked best on paper
-from block_text import layout
+from drawings import pearl_river
+from drawings import tower_and_text as art
+from control import write_page as probing          # chooses the touch points
+from control import write_page_v1 as pen           # the drawing controller that worked best on paper
+from drawings.block_text import layout
 from so101_draw import kinematics
 from so101_draw.planner import DEFAULT_PAGE_MM
 
@@ -102,7 +102,7 @@ class Job:
         # Stiffer joints sag less, so steady and standard heights must not be mixed.
         blob = b"".join(s.round(6).tobytes() for s in self.strokes) + np.r_[self.shift, self.size, steady].tobytes()
         if steady:
-            import write_page_steady
+            from control import write_page_steady
             blob += np.array(list(write_page_steady.GAINS.values()), float).tobytes()
         if self.paper:
             pts = np.vstack(self.strokes) * DEFAULT_PAGE_MM
@@ -120,7 +120,7 @@ class Job:
 
     def touches(self):
         """Touch points on the strokes, each with its straight-down path."""
-        from probe_page import DEEPEST_MM
+        from control.probe_page import DEEPEST_MM
         heights, p = np.arange(START_MM, DEEPEST_MM - 1e-9, -0.5), self.page(np.zeros(5))
         return [(uv, np.vstack([p.pose(uv, h)[0] for h in heights]), heights) for uv in probing.probe_points(self.strokes)]
 
@@ -189,7 +189,7 @@ def place_page(p, shift, size, paper=None):
 def _simulate_stroke(task):
     stroke, shift, size, steady, paper, seed, stick = task
     import simulate_contact as sim
-    mod = sim.load(str(HERE / ("write_page_steady.py" if steady else "write_page_v1.py"))); base = mod.Page
+    mod = sim.load(str(HERE / "control" / ("write_page_steady.py" if steady else "write_page_v1.py"))); base = mod.Page
 
     class Shifted(base):
         def __init__(self, coef=None):
@@ -244,7 +244,7 @@ def temps(bus):
 
 def ready(bus):
     """Refuse to start unless the arm is cool, powered and holding still. Returns its joint goal."""
-    from probe_page import MAX_TEMP
+    from control.probe_page import MAX_TEMP
     from so101_draw.controller import read_joints
     t = temps(bus)
     if max(t.values()) >= MAX_TEMP:
@@ -258,7 +258,7 @@ def ready(bus):
 
 
 def lift(bus):
-    from probe_page import send
+    from control.probe_page import send
     from so101_draw.controller import read_joints
     from so101_draw.kinematics import solve_tip, tip_positions
     m = read_joints(bus)
@@ -305,7 +305,7 @@ def drawing_page(job, saved):
 
 
 def measure(job, bus):
-    from probe_page import move, probe
+    from control.probe_page import move, probe
     here, found, uvs = ready(bus), [], []
     logs = []; joints = []  # kept so the pen tip can be refitted from a photo of the marks
     for uv, path, heights in job.touches():
@@ -358,7 +358,7 @@ def draw(job, bus, todo):
         sys.exit("these heights are from before first contact was recorded; run measure again")
     page, writer = drawing_page(job, saved), pen
     if job.steady:
-        import write_page_steady as writer
+        from control import write_page_steady as writer
     if job.paper:
         writer.PRESS_MM = PRESS_PAST_CONTACT
     for i in todo:
@@ -414,7 +414,7 @@ def main(argv=None):
         else:
             confirm("Used sheet down, marker uncapped, hands clear? It leaves a few dots.", "clear", a.yes)
 
-    from replay_high import PORT
+    from control.port import PORT
     from so101_draw.arm import _open_follower, release_arm
     if a.cmd == "hold":
         confirm("Hold the arm still with the pen about 5 cm above the paper.", "holding", a.yes)
@@ -432,7 +432,7 @@ def main(argv=None):
         before = bus.sync_read("P_Coefficient", normalize=False)
         try:
             if job.steady:
-                import write_page_steady
+                from control import write_page_steady
                 ready(bus); set_gains(bus, write_page_steady.GAINS); time.sleep(0.5)
             measure(job, bus) if a.cmd == "measure" else draw(job, bus, todo)
         finally:

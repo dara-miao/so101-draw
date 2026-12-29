@@ -1,6 +1,6 @@
 import json,glob,numpy as np
 import so101_draw.kinematics as K
-from write_page import *
+from control.write_page import *
 np.set_printoptions(precision=2,suppress=True,linewidth=160)
 sets={'write':(0,0),'test_m':(0,0),'practice_made':(0,0),'test_grok2':(50,10),'test_grok':(50,10)}
 surf=tip_positions(load_grid(PROFILE)[0].reshape(-1,5)).reshape(3,3,3); grid=load_grid(PROFILE)

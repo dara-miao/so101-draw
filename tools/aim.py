@@ -7,7 +7,7 @@ from pathlib import Path
 import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import draw
-from replay_high import PORT
+from control.port import PORT
 from so101_draw.arm import _open_follower
 from so101_draw.controller import read_joints
 from so101_draw.kinematics import tip_positions

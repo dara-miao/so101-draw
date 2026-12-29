@@ -8,19 +8,15 @@ Does not enable torque unless it is already on, and does not drop torque on exit
 from __future__ import annotations
 
 import argparse
-import os
 import time
-from pathlib import Path
 
 import numpy as np
 
+from control.port import PORT
 from so101_draw.kinematics import JOINT_NAMES, tip_positions, solve_tip
 from so101_draw.planner import build_trajectory, load_grid, validate_grid
 from so101_draw.strokes import load_plan
 
-# Your arm's port: set SO101_PORT, or put it in a file called .so101-port next to this one. Never guessed.
-_PORT_FILE = Path(__file__).resolve().parent / ".so101-port"
-PORT = os.environ.get("SO101_PORT") or (_PORT_FILE.read_text().strip() if _PORT_FILE.exists() else "/dev/SET-SO101_PORT")
 LIFT_MM = 45.0
 RATE_HZ = 20.0
 

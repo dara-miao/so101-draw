@@ -10,7 +10,7 @@ from unittest.mock import patch
 import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import draw
-import write_page_steady as w
+from control import write_page_steady as w
 
 NOW = dict(KI=w.KI, KP=w.KP, STEP_MM=w.STEP_MM, LEAD_DEG=w.LEAD_DEG, WAIT_MM=w.WAIT_MM, dither=0.0)
 TRY = {"as drawn": {}, "no correction": dict(KI=0.0, KP=0.0), "gentle correction": dict(KI=0.01, KP=0.0),
@@ -63,11 +63,11 @@ if __name__ == "__main__":
         now = [job.page((21.0, 0, 0, 0, 0)).pose(job.strokes[pieces(job)[1]][0], 40)[0][0]]
         def send(bus, q): now[0] = np.array(q, float)
         with patch.object(w, "send", send), patch.object(w, "read_joints", lambda b, *a: now[0]), patch.object(w, "guard", lambda *a: None), \
-             patch.object(w.time, "sleep", lambda s: None), patch("probe_page.send", send), \
-             patch("probe_page.read_joints", lambda b, *a: now[0]), patch("probe_page.guard", lambda *a: None):
+             patch.object(w.time, "sleep", lambda s: None), patch("control.probe_page.send", send), \
+             patch("control.probe_page.read_joints", lambda b, *a: now[0]), patch("control.probe_page.guard", lambda *a: None):
             run(job, None, now[0])
         print("contact is near", round(job.paper["z0"] + 21)); sys.exit()
-    from replay_high import PORT
+    from control.port import PORT
     from so101_draw.arm import _open_follower
     with _open_follower(PORT, draw.ARM_ID) as bus:
         before = bus.sync_read("P_Coefficient", normalize=False); here = draw.ready(bus)

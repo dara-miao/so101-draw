@@ -94,7 +94,7 @@ class DrawTest(unittest.TestCase):
         self.assertTrue(np.allclose(lands, to_mm(uv), atol=0.01))
 
     def test_probe_feels_a_pen_that_gives_way_slowly(self):
-        import probe_page
+        from control import probe_page
         for rate, late in ((1.0, 6), (0.25, 16)):  # hard contact, then a skidding pen; mm of push allowed
             heights = np.arange(75, -15.1, -0.5); path = np.c_[heights, np.zeros((len(heights), 4))]; now = [75.0]
             def read(bus):
@@ -147,13 +147,13 @@ class DrawTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             job.out = Path(d)
             early = lambda bus, path, heights, base: (dict(cmd=float(heights[draw.SETTLE])), [])
-            with patch.object(draw, "ready", return_value=np.zeros(5)), patch("probe_page.move"), \
-                    patch("probe_page.probe", early), patch("time.sleep"), self.assertRaises(SystemExit):
+            with patch.object(draw, "ready", return_value=np.zeros(5)), patch("control.probe_page.move"), \
+                    patch("control.probe_page.probe", early), patch("time.sleep"), self.assertRaises(SystemExit):
                 draw.measure(job, None)
             self.assertFalse((job.out / "heights.json").exists())
 
     def test_front_shapes_hide_what_is_behind(self):
-        import pearl_river
+        from drawings import pearl_river
         p = pearl_river.Picture()
         box = np.array([(40, 40), (60, 40), (60, 60), (40, 60)], float)
         p.add("front", [], [box])

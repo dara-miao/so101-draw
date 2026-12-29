@@ -1,11 +1,9 @@
-"""Draw a stroke file with measured paper height and position feedback.
+"""write_page_v1 plus three changes that cut the simulated wobble by about 60%.
 
-  python write_page.py --strokes FILE                      dry run
-  python write_page.py --strokes FILE --probe --execute    touch the paper, save heights
-  python write_page.py --strokes FILE --draw --execute     draw (--start / --count for part)
-
-Probe touches land on the strokes themselves so the ink hides them. Re-probe whenever
-the paper or marker moves. Never changes torque or gains. Lifts the pen on any stop.
+1. GAINS: all drawing joints stiffer (32). draw.py sets them and always puts the old ones back.
+2. LEAD_DEG: a small extra push in the direction each joint is about to move, to beat sticking.
+3. STEP_MM: finer steps along the line.
+NOT proven on paper yet, and the simulator does not model shaking. Use: python draw.py ... --steady
 """
 
 from __future__ import annotations
@@ -17,21 +15,26 @@ from pathlib import Path
 
 import numpy as np
 
-from probe_page import DEEPEST_MM, HIGH_MM, MAX_TEMP, PROFILE, guard, move, probe, send
-from replay_high import PORT
+from control.probe_page import DEEPEST_MM, HIGH_MM, MAX_TEMP, PROFILE, guard, move, probe, send
+from control.port import PORT
 from so101_draw.arm import _open_follower
 from so101_draw.controller import read_joints
 from so101_draw.kinematics import solve_tip, tip_positions
 from so101_draw.planner import DEFAULT_PAGE_MM, blend_grid, load_grid
 from so101_draw.strokes import load_plan, stroke_arrays
 
-STEP_MM = 0.4
+STEP_MM = 0.2
 DT = 0.03
 PRESS_MM = 2.0    # command this far below the detected touch
+SLIDE_MM = 1.8    # measured on paper: ticks and ink offset of 1.3 (near) to 2 mm (far) at 3 mm of push
+BASE_XY = np.array([38.8, 0.0])  # the base joint, in the arm frame
+CLEAR_MM = 4.0    # pen is off the paper by here when lifting
 TRAVEL_MM = 16.0  # command this far above the detected touch between strokes
 KI, KP = 0.08, 0.3
 WAIT_MM = 1.5     # hold the target while the pen is further behind than this
 MAX_WAIT = 12
+LEAD_DEG = 0.27 * np.array([1, 0.8, 0.8, 0.6, 0])
+GAINS = dict(shoulder_pan=48, shoulder_lift=48, elbow_flex=48, wrist_flex=48, wrist_roll=48)  # run tools/shake_test.py first
 LINE_UP_MM = 0.4  # get this close sideways in the air before landing (was 0.8 when it wrote "made")
 LEAN_DEG = 0.0   # turn the text clockwise by this much if it leans left of the paper edge
 
@@ -127,40 +130,56 @@ def draw_stroke(bus, page, stroke, here):
     move(bus, here, start[0], 20)
     here = start[0]
     drift = np.zeros(2)
+    lead = np.zeros(5)
 
-    def step(uv, above):
-        nonlocal here, drift
+    def aside(uv, above):
+        """Pressing slides the tip SLIDE_MM away from the arm. Land that far out and draw back as the push comes on
+        (and the reverse when lifting), so the ink stays put instead of leaving a tick."""
+        at = page.pose(uv, above)[1][0, :2] - BASE_XY
+        return SLIDE_MM * np.clip(1 + above / PRESS_MM, 0, 1) * at / np.linalg.norm(at)
+
+    def step(uv, above, ahead=None):
+        nonlocal here, drift, lead
         tip = tip_positions(read_joints(bus))
         _, want = page.pose(uv, above)
-        err = want[0, :2] - tip[:2]
+        out = aside(uv, above)
+        err = want[0, :2] + out - tip[:2]
         drift = np.clip(drift + KI * err, -15, 15)
-        q, _ = page.pose(uv, above, drift + KP * err)
+        q, _ = page.pose(uv, above, drift + KP * err + out)
+        push = np.zeros(5)
+        if ahead is not None:
+            now, soon = page.pose(np.array([uv, ahead]), above)[0]
+            push = LEAD_DEG * np.tanh((soon - now) / 0.12)
+        lead = lead + 0.25 * (push - lead)
         q = here + np.clip(q[0] - here, -0.6, 0.6)
-        send(bus, q)
+        send(bus, q + lead)
         here = q
         time.sleep(DT)
         measured = read_joints(bus)
         guard(bus, q, measured)
         tip = tip_positions(measured)
-        return float(np.linalg.norm(want[0, :2] - tip[:2])), tip, want[0]
+        return float(np.linalg.norm(want[0, :2] + out - tip[:2])), tip, want[0]
 
     for i in range(100):  # line up in the air first
         if step(pts[0], TRAVEL_MM - 5)[0] < LINE_UP_MM and i > 6:
             break
-    for above in np.r_[np.linspace(TRAVEL_MM - 5, -PRESS_MM, 14), np.full(6, -PRESS_MM)]:
+    for above in np.r_[np.linspace(TRAVEL_MM - 5, 1, 10), np.linspace(0.5, -PRESS_MM, 9), np.full(6, -PRESS_MM)]:
         step(pts[0], above)
     got, want = [], []
-    for uv in pts:
+    for i, uv in enumerate(pts):
         for _ in range(MAX_WAIT):
-            err, tip, target = step(uv, -PRESS_MM)
+            err, tip, target = step(uv, -PRESS_MM, pts[min(i + 3, len(pts) - 1)])
             got.append(tip)
             if err < WAIT_MM:
                 break
         want.append(target)
     for _ in range(8):
         got.append(step(pts[-1], -PRESS_MM)[1])
-    for above in np.linspace(-PRESS_MM, TRAVEL_MM, 12):
-        q, _ = page.pose(pts[-1], above, drift)
+    # Keep correcting sideways while the push comes off, or the pen slides and leaves a tail.
+    for above in np.r_[np.linspace(-PRESS_MM, 0.5, 9)[1:], np.linspace(1, CLEAR_MM, 4)]:
+        step(pts[-1], above)
+    for above in np.linspace(CLEAR_MM, TRAVEL_MM, 8)[1:]:
+        q, _ = page.pose(pts[-1], above, drift + aside(pts[-1], above))
         send(bus, q[0])
         here = q[0]
         time.sleep(DT)

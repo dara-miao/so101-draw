@@ -1,6 +1,6 @@
 import sys,importlib.util,types,json,numpy as np
 sys.path.insert(0,'.')
-from block_text import layout
+from drawings.block_text import layout
 from so101_draw.planner import DEFAULT_PAGE_MM
 def load(p):
     sp=importlib.util.spec_from_file_location('w'+str(abs(hash(p))),p);m=importlib.util.module_from_spec(sp);sp.loader.exec_module(m);return m
@@ -48,6 +48,6 @@ def run(mod,strokes,stick,gain,seed=0,measured=False):
 if __name__=='__main__':
     S=[s/DEFAULT_PAGE_MM for _,s in layout('GROK/OK')[0]][:7]
     print('version  stick | line covered by ink | ink off line mm | steps')
-    for n,f,g in (('made-era','write_page_v1.py',16),('GROK-era','tools/write_page_v2_light.py',24),('new','write_page.py',24)):
+    for n,f,g in (('made-era','control/write_page_v1.py',16),('GROK-era','experiments/write_page_v2_light.py',24),('new','control/write_page.py',24)):
         for st in (.8,1.2):
             m=load(f); INK.clear(); a=run(m,S,st,g,1); print('%-9s %.1f | %3.0f%% (worst stroke %3.0f%%) | %.2f | %d'%(n,st,100*a[:,6].mean(),100*a[:,6].min(),a[:,7].mean(),a[:,5].sum()))

@@ -11,7 +11,7 @@ from unittest.mock import patch
 import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import draw
-import write_page_steady as writer
+from control import write_page_steady as writer
 
 PUSH = (2.0, 3.0)                                # mm past first contact, one building each
 TOUCH = {4: 21.0, 5: 20.5, 7: 24.0, 8: 25.5}     # touch number: commanded height at first contact
@@ -53,11 +53,11 @@ if __name__ == "__main__":
             now[0] = np.array(q, float); low[0] = min(low[0], writer.tip_positions(now[0])[2])
         with patch.object(writer, "send", send), patch.object(writer, "read_joints", lambda b, *a: now[0]), \
              patch.object(writer, "guard", lambda *a: None), patch.object(writer.time, "sleep", lambda s: None), \
-             patch("probe_page.send", send), patch("probe_page.read_joints", lambda b, *a: now[0]), \
-             patch("probe_page.guard", lambda *a: None), patch("probe_page.time.sleep", lambda s: None):
+             patch("control.probe_page.send", send), patch("control.probe_page.read_joints", lambda b, *a: now[0]), \
+             patch("control.probe_page.guard", lambda *a: None), patch("control.probe_page.time.sleep", lambda s: None):
             run(job, None, now[0])
         print("lowest command", round(low[0], 1), "| contact is near", round(job.paper["z0"] + 21)); sys.exit()
-    from replay_high import PORT
+    from control.port import PORT
     from so101_draw.arm import _open_follower
     with _open_follower(PORT, draw.ARM_ID) as bus:
         before = bus.sync_read("P_Coefficient", normalize=False); here = draw.ready(bus)

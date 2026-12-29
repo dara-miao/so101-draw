@@ -1,10 +1,10 @@
 """Canton Tower + "DARA X / GROK" in few long strokes, spaced for a ~2 mm marker.
 
-  python tower_and_text.py -o strokes/canton_dara_x_grok.json [--only tower|text]
+  python -m drawings.tower_and_text -o strokes/canton_dara_x_grok.json [--only tower|text]
 """
 import argparse
 import numpy as np
-from block_text import FONT, GAP, width
+from drawings.block_text import FONT, GAP, width
 from so101_draw.planner import DEFAULT_PAGE_MM
 from so101_draw.strokes import add_polyline, empty_plan, save_plan
 
@@ -103,7 +103,7 @@ def original():
     """The first drawing, all 158 strokes. Needs a thin pen (about 0.6 mm)."""
     from pathlib import Path
     from so101_draw.strokes import load_plan, stroke_arrays
-    f = Path(__file__).with_name("strokes") / "canton_tower.json"
+    f = Path(__file__).resolve().parents[1] / "strokes" / "canton_tower.json"
     return [("original", np.asarray(uv, float) * DEFAULT_PAGE_MM) for _, _, uv in stroke_arrays(load_plan(f))]
 
 

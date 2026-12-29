@@ -78,7 +78,7 @@ if __name__ == "__main__":
     p.add_argument("--supported", action="store_true", help="a person is holding the arm"); a = p.parse_args()
     if not a.supported:
         sys.exit("someone must hold the arm first; then add --supported")
-    from replay_high import PORT
+    from control.port import PORT
     from so101_draw.arm import _open_follower
     with _open_follower(PORT, draw.ARM_ID) as bus:
         draw.ready(bus); one, two = guide(bus)

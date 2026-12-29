@@ -32,8 +32,8 @@ if __name__ == "__main__":
         print(n, q.round())
     if not a.execute:
         sys.exit()
-    from probe_page import move
-    from replay_high import PORT
+    from control.probe_page import move
+    from control.port import PORT
     from so101_draw.arm import _open_follower
     with _open_follower(PORT, draw.ARM_ID) as bus:
         here = draw.ready(bus)

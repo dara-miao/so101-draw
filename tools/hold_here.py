@@ -4,8 +4,8 @@
 """
 import sys, time
 import numpy as np
-from probe_page import MAX_TEMP
-from replay_high import PORT
+from control.probe_page import MAX_TEMP
+from control.port import PORT
 from so101_draw.arm import _open_follower
 from so101_draw.controller import read_joints
 from so101_draw.kinematics import tip_positions
