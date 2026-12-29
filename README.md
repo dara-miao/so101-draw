@@ -61,4 +61,9 @@ holding it. The saved settings only fit the original desk, arm and pen.
 | `strokes/`, `profiles/`, `calibration/` | Saved drawings and settings |
 | `tests/` | Run with `PYTHONPATH=.:tests python -m unittest discover -s tests` |
 
+## License
+
+The code is under the [MIT license](LICENSE). The artwork and photos are not: they are © 2026 Dara Miao, all rights reserved.
+See [ART-LICENSE.md](ART-LICENSE.md).
+
 Built by Dara Miao. Credits are in [CREDITS.md](CREDITS.md).

@@ -1,3 +1,4 @@
+# The code is MIT. The picture it draws is (c) 2026 Dara Miao, all rights reserved: see ART-LICENSE.md.
 """The Canton Tower at sunset over the Pearl River, as pen strokes in page mm (x right, y down).
 
 Made for this arm: the picture is drawn sideways, so upright and slanted lines come out smooth.
