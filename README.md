@@ -87,5 +87,5 @@ python draw.py rest                                         # hold the arm; moto
 | `tools/` | Calibration and test scripts, many tied to one photo or test |
 | `tests/` | `PYTHONPATH=.:tests python -m unittest discover -s tests` |
 
-Built by Dara Miao with help from AI coding assistants. Inspired by Long Le's
+Built by Dara Miao. Inspired by Long Le's
 [claude-paints-jensen](https://github.com/vlongle/claude-paints-jensen). See [CREDITS.md](CREDITS.md).
