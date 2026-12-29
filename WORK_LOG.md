@@ -58,7 +58,7 @@ A selection is in `docs/photos/`, in order.
 - A shift + stretch + twist correction ("bend" in `out/paper_fit.json`) leaves 0.1 to 1.0 mm on the marks used, and 0.4 to
   1.9 mm on marks left out of the fit. Reading the photo is itself only good to about 1 mm. Not yet confirmed by new marks.
 - Touch 9 (near right) dragged a 9.7 mm streak and read 20 mm too low. Dara checked: the pen is not loose. The arm gave
-  way so gradually that `probe` took it for sag. `probe_page.py` now also compares with the lowest offset so far.
+  way so gradually that `probe` took it for sag. `control/probe_page.py` now also compares with the lowest offset so far.
 - `draw.py measure` refused to save those heights (9.8 mm disagreement, limit 2.5). Keep that check.
 - `tools/check_marks.py --save` compares a photo with the plan and stores the correction. Every touch is now logged in
   `out/draw/NAME/touch-N.json`.
@@ -98,7 +98,7 @@ A selection is in `docs/photos/`, in order.
 - Flaw 1: the lower left edge was dotted. That line used one flat plane for the paper height, and it was 1.2 mm too high at
   exactly that spot. `draw.py` now follows the height map at every point (`drawing_page`).
 - Flaw 2: tails of 3 to 4 mm where lines end, for example on the antenna. The old lift dropped the sideways correction as soon
-  as it started. `write_page_steady.py` now keeps correcting until the pen is off the paper (`CLEAR_MM`).
+  as it started. `control/write_page_steady.py` now keeps correcting until the pen is off the paper (`CLEAR_MM`).
 - Later: line ends needed one more fix (see "Six more pieces"). The dotted edge is solid on the official sheet.
 
 ### Five small pieces: tails better, but the far end was still pressed too hard
@@ -115,7 +115,7 @@ A selection is in `docs/photos/`, in order.
 - Birds on the right are clear V's, cloud and sun lines are solid: the far-end pressure fix is confirmed on paper.
 - Every line still had a tick of about 2 mm, pointing at the arm, at its start and end. Same size as the steady ink offset:
   pressing slides the tip away from the arm, lifting lets it back. Overlay: `2026-12-28-six-pieces-overlay.png`.
-- `write_page_steady.py` now lands 1.8 mm further out and draws back as the push comes on, and the reverse when lifting
+- `control/write_page_steady.py` now lands 1.8 mm further out and draws back as the push comes on, and the reverse when lifting
   (`SLIDE_MM`). Checked on paper with three lines: clean ends.
 
 ### What changed in the code
@@ -124,7 +124,7 @@ A selection is in `docs/photos/`, in order.
 - With `--paper` the wrist keeps one angle and roll for the whole picture; before, it followed the uneven taught points.
 - `tools/fit_paper.py`: photo marks to `out/paper_fit.json`. Its docstring says what to edit for a new photo.
 - `draw.py measure` plays a sound at each touch and saves joint angles in `heights.json`, for refitting.
-- A turned drawing may now go past the taught page (`write_page_v1.py`, `write_page_steady.py`).
+- A turned drawing may now go past the taught page (`control/write_page_v1.py`, `control/write_page_steady.py`).
 - `tools/show_place.py`: points at the picture's corners in the air. It does not know `--paper` yet.
 - Checked: all 30 tests pass on the final code. Simulated: 0.2 mm off line, all lines inked.
 
