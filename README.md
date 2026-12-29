@@ -7,6 +7,8 @@ An SO-101 robot arm that draws pictures on paper with a pen.
 **Canton Tower over the Pearl River.** The arm drew all 68 black lines on A4 in one 19-minute run. The colour and the
 `DARA x GROK` signature are by hand.
 
+*I'm a tech content creator, and I made this for a collab post with Grok.*
+
 ## How it got there
 
 | Photo | What happened |
