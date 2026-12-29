@@ -9,7 +9,7 @@ An SO-101 robot arm that draws pictures on paper with a pen.
 
 ## How it got there
 
-| | |
+| Photo | What happened |
 |---|---|
 | ![](docs/photos/01-broken-letters.jpg) | **First try.** The arm moved too fast and barely touched the paper, so letters came out as dots. |
 | ![](docs/photos/02-single-line-letters.jpg) | **Slower, with letters made of single lines.** Readable. |
@@ -77,7 +77,7 @@ python draw.py rest                                         # hold the arm; moto
 
 ## What's inside
 
-| | |
+| File | What it does |
 |---|---|
 | `draw.py` | The main program: list, simulate, measure, draw |
 | `pearl_river.py`, `tower_and_text.py`, `block_text.py` | The drawings and letters |
